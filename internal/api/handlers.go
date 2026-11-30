@@ -85,7 +85,15 @@ func (a *CardAPI) IssueCard(w http.ResponseWriter, r *http.Request) {
 	}
 	a.store.SaveCard(card)
 
-	res := gen.Card{
+	res := toGenCard(card)
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	_ = json.NewEncoder(w).Encode(res)
+}
+
+func toGenCard(card *cards.Card) gen.Card {
+	return gen.Card{
 		Id:             card.ID,
 		CardholderName: card.CardholderName,
 		MaskedPan:      card.MaskedPAN,
@@ -104,10 +112,6 @@ func (a *CardAPI) IssueCard(w http.ResponseWriter, r *http.Request) {
 		MccBlacklist: card.MCCBlacklist,
 		CreatedAt:    card.CreatedAt,
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	_ = json.NewEncoder(w).Encode(res)
 }
 
 // GetCard handles GET /v1/cards/{cardId}
@@ -118,28 +122,8 @@ func (a *CardAPI) GetCard(w http.ResponseWriter, r *http.Request, cardId uuid.UU
 		return
 	}
 
-	res := gen.Card{
-		Id:             card.ID,
-		CardholderName: card.CardholderName,
-		MaskedPan:      card.MaskedPAN,
-		ExpiryMonth:    card.ExpiryMonth,
-		ExpiryYear:     card.ExpiryYear,
-		Cvv:            card.CVV,
-		Currency:       card.Currency,
-		CardType:       gen.CardType(card.CardType),
-		Status:         gen.CardStatus(card.Status),
-		SpendingLimits: gen.SpendingLimits{
-			PerTransactionCents: card.SpendingLimits.PerTransactionCents,
-			DailyCents:          card.SpendingLimits.DailyCents,
-			MonthlyCents:        card.SpendingLimits.MonthlyCents,
-		},
-		MccWhitelist: card.MCCWhitelist,
-		MccBlacklist: card.MCCBlacklist,
-		CreatedAt:    card.CreatedAt,
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(res)
+	_ = json.NewEncoder(w).Encode(toGenCard(card))
 }
 
 // FreezeCard handles POST /v1/cards/{cardId}/freeze
@@ -153,26 +137,8 @@ func (a *CardAPI) FreezeCard(w http.ResponseWriter, r *http.Request, cardId uuid
 	card.Status = cards.StatusFrozen
 	a.store.UpdateCard(card)
 
-	res := gen.Card{
-		Id:             card.ID,
-		CardholderName: card.CardholderName,
-		MaskedPan:      card.MaskedPAN,
-		ExpiryMonth:    card.ExpiryMonth,
-		ExpiryYear:     card.ExpiryYear,
-		Cvv:            card.CVV,
-		Currency:       card.Currency,
-		CardType:       gen.CardType(card.CardType),
-		Status:         gen.CardStatus(card.Status),
-		SpendingLimits: gen.SpendingLimits{
-			PerTransactionCents: card.SpendingLimits.PerTransactionCents,
-			DailyCents:          card.SpendingLimits.DailyCents,
-			MonthlyCents:        card.SpendingLimits.MonthlyCents,
-		},
-		CreatedAt: card.CreatedAt,
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(res)
+	_ = json.NewEncoder(w).Encode(toGenCard(card))
 }
 
 // UnfreezeCard handles POST /v1/cards/{cardId}/unfreeze
@@ -186,26 +152,8 @@ func (a *CardAPI) UnfreezeCard(w http.ResponseWriter, r *http.Request, cardId uu
 	card.Status = cards.StatusActive
 	a.store.UpdateCard(card)
 
-	res := gen.Card{
-		Id:             card.ID,
-		CardholderName: card.CardholderName,
-		MaskedPan:      card.MaskedPAN,
-		ExpiryMonth:    card.ExpiryMonth,
-		ExpiryYear:     card.ExpiryYear,
-		Cvv:            card.CVV,
-		Currency:       card.Currency,
-		CardType:       gen.CardType(card.CardType),
-		Status:         gen.CardStatus(card.Status),
-		SpendingLimits: gen.SpendingLimits{
-			PerTransactionCents: card.SpendingLimits.PerTransactionCents,
-			DailyCents:          card.SpendingLimits.DailyCents,
-			MonthlyCents:        card.SpendingLimits.MonthlyCents,
-		},
-		CreatedAt: card.CreatedAt,
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(res)
+	_ = json.NewEncoder(w).Encode(toGenCard(card))
 }
 
 // ProcessAuthorization handles POST /v1/authorizations/simulate
